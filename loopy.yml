@@ -236,8 +236,8 @@ pipeline:
     prompt: Aprovar merge da task ${task.id} (${task.title}) em
       ${workspace.parent_branch}?
     run:
-      - 'git -C "${workspace.root}" merge --no-ff "${task.branch}" -m
-        "merge(${task.id}): ${task.title}"'
+      - sh scripts/loopy-merge.sh "${workspace.root}" "${task.branch}"
+        "${task.id}" "${task.title}"
     on_fail:
       goto: abort-root-merge
   - id: abort-root-merge
@@ -246,7 +246,7 @@ pipeline:
     parallel_safe: false
     type: shell
     run:
-      - git -C "${workspace.root}" merge --abort
+      - sh scripts/loopy-abort-merge.sh "${workspace.root}"
   - id: cleanup
     always: true
     parallel_safe: false
@@ -256,7 +256,10 @@ pipeline:
         "${task.branch}"
 stop_conditions:
   max_iterations: 25
-  max_step_visits: 25
+  # O ciclo merge → abort-root-merge → reconcile-parent → merge é a única volta
+  # possível aqui; 25 gastava ~8 tentativas antes de desistir de uma falha que
+  # não se resolve sozinha (ex.: untracked bloqueando o merge).
+  max_step_visits: 10
   stop_signal_file: .loopy.stop
 concurrency: auto
 max_concurrency: 3
