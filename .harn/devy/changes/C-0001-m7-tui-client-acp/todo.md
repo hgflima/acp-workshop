@@ -9,7 +9,7 @@
       Deps: nenhuma
       Escopo: S
       `package.json` (ink, react, @types/react + scripts m7/m7-tui/m7-replay/test), `tsconfig.json` (`jsx`, `include`), `src/m7-tui/types.ts`
-- [ ] T2 — transcript.ts ★ + testes
+- [x] T2 — transcript.ts ★ + testes
       Deps: T1
       Escopo: M
       `reduceTranscript` (DD3), `splitClosedAndLive` (DD4), `observed` + nota única de degradação (DD10), teste de **monotonicidade do prefixo**, 100% de ramos
