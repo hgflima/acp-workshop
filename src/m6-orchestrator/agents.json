@@ -23,8 +23,8 @@
     }
   },
   "routes": {
-    "docs": { "agent": "claude", "escalateTo": "codex" },
-    "code": { "agent": "codex", "escalateTo": "claude" },
+    "docs": { "agent": "claude", "escalateTo": "opencode" },
+    "code": { "agent": "opencode", "escalateTo": "claude" },
     "review": { "agent": "opencode", "escalateTo": "claude" }
   },
   "policy": {
