@@ -2,6 +2,12 @@ node_modules/
 dist/
 *.tsbuildinfo
 
+# Artefatos de runtime do loopy
+.worktrees/
+.loopy/
+.loopy.stop
+.db/
+
 .DS_Store
 
 __pycache__/
