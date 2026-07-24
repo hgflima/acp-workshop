@@ -13,7 +13,7 @@
       Deps: T1
       Escopo: M
       `reduceTranscript` (DD3), `splitClosedAndLive` (DD4), `observed` + nota única de degradação (DD10), teste de **monotonicidade do prefixo**, 100% de ramos
-- [ ] T3 — replay.ts + fixtures escritas à mão
+- [x] T3 — replay.ts + fixtures escritas à mão
       Deps: T1, T2
       Escopo: M
       `parseRecordedLine` (DD6), `ReplaySource`, `turno-rico.jsonl`, `turno-minimo.jsonl`, cap de 400 ms, `--speed`
