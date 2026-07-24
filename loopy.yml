@@ -18,7 +18,7 @@ agents:
   fugu:
     preset: opencode
     model: sakana/fugu
-    effort: xhigh
+    effort: max
     display_name: fugu
 acp:
   default_agent: claude
@@ -48,8 +48,8 @@ pipeline:
     parallel_safe: false
     type: shell
     run:
-      - git worktree add -b "${task.branch}" "${worktree.path}"
-        "${workspace.parent_branch}"
+      - sh scripts/loopy-worktree.sh "${workspace.root}" "${task.branch}"
+        "${worktree.path}" "${workspace.parent_branch}"
   - id: install-deps
     parallel_safe: true
     type: shell
