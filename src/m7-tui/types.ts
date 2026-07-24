@@ -87,4 +87,6 @@ export type TranscriptState = {
   availableCommands: acp.AvailableCommand[];
   currentModeId: string | null;
   observed: ObservedKinds;
+  // Trava da nota única de degradação (DD10): só o primeiro `stop` avalia o que faltou.
+  degradationNoted: boolean;
 };
