@@ -41,7 +41,7 @@
 
 ## Fase 3 — Interatividade completa, ainda sem agente
 
-- [ ] T6 — commands.ts ★ + testes + CommandPalette.tsx
+- [x] T6 — commands.ts ★ + testes + CommandPalette.tsx
       Deps: T5
       Escopo: M
       lista vinda de `available_commands_update` (**nunca hardcodada**), locais com badge, colisão → local vence, ranking, `Tab`/`↑`/`↓`/`Esc`
