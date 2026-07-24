@@ -15,6 +15,11 @@ agents:
     model: gpt-5.6-sol
     effort: xhigh
     display_name: codex
+  fugu:
+    preset: opencode
+    model: sakana/fugu
+    effort: xhigh
+    display_name: fugu
 acp:
   default_agent: claude
   request_timeout_seconds: 1800
@@ -114,18 +119,18 @@ pipeline:
       Diff atual:
 
       ${worktree.diff}
-    mode: agent
+    mode: plan
     clear_context: true
     verify:
       run: ci
       max_attempts: 3
-    agent: codex
+    agent: fugu
   - id: review
     parallel_safe: false
     type: agent
     prompt: >
-      /devy:review Reveja a implementação da task ${task.id} — ${task.title} — contra
-      ${inputs.spec}
+      /devy:review Reveja a implementação da task ${task.id} — ${task.title} —
+      contra ${inputs.spec}
 
       e ${inputs.plan}.
 
@@ -150,7 +155,8 @@ pipeline:
 
       ${worktree.diff}
 
-      Responda na ÚLTIMA linha exatamente "REVIEW: PASS" ou "REVIEW: FAIL: <motivo>".
+      Responda na ÚLTIMA linha exatamente "REVIEW: PASS" ou "REVIEW: FAIL:
+      <motivo>".
     mode: auto
     clear_context: true
     verify:
@@ -256,9 +262,6 @@ pipeline:
         "${task.branch}"
 stop_conditions:
   max_iterations: 25
-  # O ciclo merge → abort-root-merge → reconcile-parent → merge é a única volta
-  # possível aqui; 25 gastava ~8 tentativas antes de desistir de uma falha que
-  # não se resolve sozinha (ex.: untracked bloqueando o merge).
   max_step_visits: 10
   stop_signal_file: .loopy.stop
 concurrency: auto

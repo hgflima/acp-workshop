@@ -26,7 +26,7 @@ const AGENTS: Record<string, { command: string; args: string[]; install: string 
   },
 };
 
-const SAMPLE_FILE_RELATIVE_PATH = "demo/greeting.ts";
+const SAMPLE_FILE_RELATIVE_PATH = ".m4-staging/demo/greeting.ts";
 
 const SAMPLE_FILE_CONTENT = [
   "export function greetAttendee(name: string): void {",

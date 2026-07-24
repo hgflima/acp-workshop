@@ -8,6 +8,9 @@ dist/
 .loopy.stop
 .db/
 
+# Staging da demo do M4
+.m4-staging/
+
 .DS_Store
 
 __pycache__/
