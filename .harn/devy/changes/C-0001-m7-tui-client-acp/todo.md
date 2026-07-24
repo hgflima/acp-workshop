@@ -5,7 +5,7 @@
 
 ## Fase 1 — Núcleo puro (offline, sem UI)
 
-- [ ] T1 — Fundação: deps, tsconfig e o contrato SessionSource
+- [x] T1 — Fundação: deps, tsconfig e o contrato SessionSource
       Deps: nenhuma
       Escopo: S
       `package.json` (ink, react, @types/react + scripts m7/m7-tui/m7-replay/test), `tsconfig.json` (`jsx`, `include`), `src/m7-tui/types.ts`
