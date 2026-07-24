@@ -1,151 +1,265 @@
 version: "1"
 name: c-0001-m7-tui-client-acp
-
 workspace:
-  root: "."
-  parent_branch: "main"
-  worktrees_dir: ".worktrees"
-
+  root: .
+  parent_branch: main
+  worktrees_dir: .worktrees
 agents:
   claude:
     preset: claude
+    model: opus[1m]
+    effort: xhigh
+    display_name: claude
   codex:
     preset: codex
-    effort: low
-
+    model: gpt-5.6-sol
+    effort: xhigh
+    display_name: codex
 acp:
   default_agent: claude
   request_timeout_seconds: 1800
   permissions:
     default_mode: acceptEdits
     on_request: allow
-
 inputs:
-  spec: ".harn/devy/changes/C-0001-m7-tui-client-acp/spec.md"
-  plan: ".harn/devy/changes/C-0001-m7-tui-client-acp/plan.md"
-  todo: ".harn/devy/changes/C-0001-m7-tui-client-acp/todo.md"
+  spec: .harn/devy/changes/C-0001-m7-tui-client-acp/spec.md
+  plan: .harn/devy/changes/C-0001-m7-tui-client-acp/plan.md
+  todo: .harn/devy/changes/C-0001-m7-tui-client-acp/todo.md
   backlog:
     pending_marker: "- [ ]"
     done_marker: "- [x]"
-    task_id_pattern: "T\\d+"
+    task_id_pattern: T\d+
+    deps_pattern: "Deps:"
     body: indented
     mark_done_on_success: true
-    deps_pattern: "Deps:"
-
 checks:
   ci:
-    - { name: typecheck, run: "npm run typecheck" }
-    - { name: test, run: "sh scripts/loopy-test.sh" }
-
+    - name: typecheck
+      run: npm run typecheck
+    - name: test
+      run: sh scripts/loopy-test.sh
 pipeline:
   - id: create-worktree
+    parallel_safe: false
     type: shell
     run:
-      - git worktree add -b "${task.branch}" "${worktree.path}" "${workspace.parent_branch}"
-
+      - git worktree add -b "${task.branch}" "${worktree.path}"
+        "${workspace.parent_branch}"
   - id: install-deps
-    type: shell
     parallel_safe: true
+    type: shell
     run:
       - npm ci --prefix "${worktree.path}"
-
   - id: implement
+    parallel_safe: false
     type: agent
-    agent: claude
-    clear_context: true
-    mode: acceptEdits
-    prompt: |
-      /devy:build Implemente a task ${task.id} — ${task.title} — conforme ${inputs.spec} e ${inputs.plan}.
+    prompt: >
+      /devy:build Implemente a task ${task.id} — ${task.title} — conforme
+      ${inputs.spec} e ${inputs.plan}.
+
 
       ${task.body}
 
+
       ${checks.report}
+
 
       **CRITICAL — o pipeline cuida disto, você não:**
-      - NÃO rode `git add`, `git commit` ou `git push`. Deixe tudo no working tree.
-      - NÃO edite nada em `.harn/devy/changes/` — o motor marca a task concluída.
-      - NÃO adicione dependência além de `ink`, `react` e `@types/react` (RNF4 do spec).
-    retry_prompt: |
-      A tentativa anterior está no worktree, mas os checks falharam. Leia o código e corrija.
+
+      - NÃO rode `git add`, `git commit` ou `git push`. Deixe tudo no working
+      tree.
+
+      - NÃO edite nada em `.harn/devy/changes/` — o motor marca a task
+      concluída.
+
+      - NÃO adicione dependência além de `ink`, `react` e `@types/react` (RNF4
+      do spec).
+    retry_prompt: >
+      A tentativa anterior está no worktree, mas os checks falharam. Leia o
+      código e corrija.
+
 
       ${checks.report}
 
-      **CRITICAL:** NÃO rode git add/commit; não edite `.harn/devy/changes/`.
-    verify: { run: ci, max_attempts: 3 }
 
-  - id: simplify
-    type: agent
-    agent: codex
-    effort: low
+      **CRITICAL:** NÃO rode git add/commit; não edite `.harn/devy/changes/`.
+    mode: auto
     clear_context: true
-    mode: agent
-    prompt: |
-      Simplifique o que está no worktree sem alterar comportamento: nomes claros,
-      funções pequenas, nenhuma duplicação. Não adicione feature, não mude API pública,
+    verify:
+      run: ci
+      max_attempts: 3
+    agent: claude
+  - id: simplify
+    parallel_safe: false
+    type: agent
+    prompt: >
+      Simplifique o que está no worktree sem alterar comportamento: nomes
+      claros,
+
+      funções pequenas, nenhuma duplicação. Não adicione feature, não mude API
+      pública,
+
       não crie arquivo novo.
 
+
       Restrições do módulo (spec RNF1/RNF5): nenhum arquivo acima de 180 linhas;
-      `transcript.ts`, `commands.ts` e `permissions.ts` não importam React, Ink nem `node:*`.
+
+      `transcript.ts`, `commands.ts` e `permissions.ts` não importam React, Ink
+      nem `node:*`.
+
 
       **CRITICAL:** NÃO rode git add/commit; não edite `.harn/devy/changes/`.
 
-      Diff atual:
-      ${worktree.diff}
-    verify: { run: ci, max_attempts: 3 }
 
-  - id: review
-    type: agent
-    agent: codex
+      Diff atual:
+
+      ${worktree.diff}
+    mode: agent
     clear_context: true
-    mode: read-only
-    prompt: |
-      Reveja a implementação da task ${task.id} — ${task.title} — contra ${inputs.spec}
+    verify:
+      run: ci
+      max_attempts: 3
+    agent: codex
+  - id: review
+    parallel_safe: false
+    type: agent
+    prompt: >
+      /devy:review Reveja a implementação da task ${task.id} — ${task.title} — contra
+      ${inputs.spec}
+
       e ${inputs.plan}.
 
       Critérios de aceitação:
+
       ${task.body}
 
       **CRITICAL:** NUNCA EDITE NADA — revisão é read-only.
 
-      Avalie o que é verificável no diff: aderência aos critérios, às regras `Always` e
-      `Never` do spec e ao orçamento de linhas. A verificação manual da TUI (teclado,
-      spinner, `pgrep`) cabe ao humano no gate de merge — não reprove por não poder
+      Avalie o que é verificável no diff: aderência aos critérios, às regras
+      `Always` e
+
+      `Never` do spec e ao orçamento de linhas. A verificação manual da TUI
+      (teclado,
+
+      spinner, `pgrep`) cabe ao humano no gate de merge — não reprove por não
+      poder
+
       executá-la.
 
       Diff sob revisão:
+
       ${worktree.diff}
 
       Responda na ÚLTIMA linha exatamente "REVIEW: PASS" ou "REVIEW: FAIL: <motivo>".
+    mode: auto
+    clear_context: true
+    verify:
+      run: ci
+      max_attempts: 3
     expect: "REVIEW: PASS"
-    on_fail: { goto: implement }
-
+    on_fail:
+      goto: implement
+    agent: claude
   - id: commit
+    parallel_safe: false
     type: shell
     run:
       - git -C "${worktree.path}" add -A -- .
-      - 'git -C "${worktree.path}" commit --allow-empty -m "feat(${task.id}): ${task.title}"'
-
-  - id: merge
-    type: approval
-    prompt: "Aprovar merge da task ${task.id} (${task.title}) em ${workspace.parent_branch}?"
-    run:
-      - 'git -C "${workspace.root}" merge --no-ff "${task.branch}" -m "merge(${task.id}): ${task.title}"'
-    on_fail: escalate
-
-  - id: cleanup
+      - 'git -C "${worktree.path}" commit --allow-empty -m "feat(${task.id}):
+        ${task.title}"'
+  - id: reconcile-parent
+    on_success:
+      goto: merge
+    parallel_safe: true
     type: shell
-    always: true
     run:
-      - sh scripts/loopy-cleanup.sh "${workspace.root}" "${worktree.path}" "${task.branch}"
+      - git -C "${worktree.path}" merge --no-edit "${workspace.parent_branch}"
+    on_fail:
+      goto: resolve-merge
+  - id: resolve-merge
+    parallel_safe: false
+    type: agent
+    prompt: >
+      Ao integrar ${workspace.parent_branch} no worktree desta task houve
+      CONFLITO de merge
 
+      (merge em progresso, arquivos com markers `<<<<<<<`/`=======`/`>>>>>>>`).
+
+
+      Resolva SEMANTICAMENTE cada conflito: preserve a intenção dos DOIS lados —
+      a mudança da
+
+      task ${task.id} (${task.title}) E o que veio do parent — em vez de
+      escolher um lado cegamente.
+
+      Não altere comportamento fora das regiões conflitadas.
+
+
+      Inspecione o estado com:
+        git -C "${worktree.path}" status
+        git -C "${worktree.path}" diff
+      e edite os arquivos removendo TODOS os markers de conflito.
+
+
+      **CRITICAL**: NÃO rode git add/commit/merge --continue/--abort. Apenas
+      deixe os arquivos
+
+      resolvidos no working tree; o pipeline finaliza o merge. Garanta os checks
+      verdes.
+    retry_prompt: >
+      Ainda há conflito não resolvido ou os checks falharam após a resolução.
+      Verifique
+
+      `git -C "${worktree.path}" status` (não pode haver caminhos "Unmerged") e
+      corrija.
+
+
+      ${checks.report}
+    mode: auto
+    clear_context: true
+    verify:
+      run: ci
+      max_attempts: 3
+    on_fail: escalate
+    agent: claude
+  - id: finalize-merge
+    parallel_safe: false
+    type: shell
+    run:
+      - git -C "${worktree.path}" add -A -- .
+      - git -C "${worktree.path}" commit --no-edit
+  - id: merge
+    on_success:
+      goto: cleanup
+    parallel_safe: false
+    type: approval
+    prompt: Aprovar merge da task ${task.id} (${task.title}) em
+      ${workspace.parent_branch}?
+    run:
+      - 'git -C "${workspace.root}" merge --no-ff "${task.branch}" -m
+        "merge(${task.id}): ${task.title}"'
+    on_fail:
+      goto: abort-root-merge
+  - id: abort-root-merge
+    on_success:
+      goto: reconcile-parent
+    parallel_safe: false
+    type: shell
+    run:
+      - git -C "${workspace.root}" merge --abort
+  - id: cleanup
+    always: true
+    parallel_safe: false
+    type: shell
+    run:
+      - sh scripts/loopy-cleanup.sh "${workspace.root}" "${worktree.path}"
+        "${task.branch}"
 stop_conditions:
   max_iterations: 25
-  max_step_visits: 10
-  stop_signal_file: ".loopy.stop"
-
+  max_step_visits: 25
+  stop_signal_file: .loopy.stop
 concurrency: auto
 max_concurrency: 3
-
 policies:
   escalation:
     action: pause
@@ -154,10 +268,8 @@ policies:
   git:
     require_clean_parent: true
     on_merge_conflict: escalate
-
 logging:
-  dir: ".loopy/logs"
+  dir: .loopy/logs
   per_task: true
   capture_acp_traffic: true
-
 metrics: {}
