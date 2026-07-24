@@ -100,7 +100,12 @@ export function App({ source, autoTurns }: Props) {
         currentModeId={state.currentModeId}
       />
       {isInteractive ? (
-        <Composer disabled={isTurnActive} onSubmit={submitPrompt} onCancel={cancelTurn} />
+        <Composer
+          disabled={isTurnActive}
+          availableCommands={state.availableCommands}
+          onSubmit={submitPrompt}
+          onCancel={cancelTurn}
+        />
       ) : (
         <Text dimColor>modo não-interativo — reproduzindo sem teclado</Text>
       )}

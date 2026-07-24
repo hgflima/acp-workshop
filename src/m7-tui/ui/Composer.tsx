@@ -1,6 +1,9 @@
 import { Box, Text, useInput } from "ink";
 import type { Key } from "ink";
 import { useState } from "react";
+import type { AvailableCommand } from "@agentclientprotocol/sdk";
+import { completionFor, filterCommands, paletteTerm } from "../commands";
+import { CommandPalette } from "./CommandPalette";
 
 // Buffer de edição do prompt: texto + posição do cursor. Puro, para ser testável sem Ink.
 export type Draft = { value: string; cursor: number };
@@ -43,24 +46,74 @@ function insertAtCursor(draft: Draft, input: string): Draft {
 
 type ComposerProps = {
   disabled: boolean;
+  availableCommands: readonly AvailableCommand[];
   onSubmit: (text: string) => void;
   onCancel: () => void;
 };
 
 // Input próprio via useInput (nada de ink-text-input, que brigaria com Tab/↑/↓ do autocomplete).
 // SÓ é montado quando isRawModeSupported (DD7/F5): o App faz a guarda antes de renderizar.
-export function Composer({ disabled, onSubmit, onCancel }: ComposerProps) {
+export function Composer({ disabled, availableCommands, onSubmit, onCancel }: ComposerProps) {
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const [selected, setSelected] = useState(0);
+  const [dismissed, setDismissed] = useState(false);
+
+  const term = paletteTerm(draft.value);
+  const suggestions = term !== null && !dismissed ? filterCommands(term, availableCommands) : [];
+  const paletteOpen = suggestions.length > 0;
+  const selectedIndex = Math.min(selected, suggestions.length - 1);
+
+  function resetPalette(): void {
+    setSelected(0);
+    setDismissed(false);
+  }
+
+  function resetComposer(): void {
+    setDraft(EMPTY_DRAFT);
+    resetPalette();
+  }
+
+  function complete(value: string): void {
+    setDraft({ value, cursor: value.length });
+    setSelected(0);
+  }
+
+  function submit(): void {
+    onSubmit(draft.value);
+    resetComposer();
+  }
+
+  function moveSelection(offset: -1 | 1): void {
+    setSelected(clampSelection(selectedIndex + offset, suggestions.length));
+  }
+
+  function handlePaletteKey(key: Key): boolean {
+    if (!paletteOpen) return false;
+    if (key.upArrow || key.downArrow) {
+      moveSelection(key.upArrow ? -1 : 1);
+      return true;
+    }
+    if (!key.tab && !key.return) return false;
+
+    const completion = completionFor(suggestions[selectedIndex]);
+    if (key.return && draft.value === completion) submit();
+    else complete(completion);
+    return true;
+  }
 
   useInput((input, key) => {
-    if (key.escape) return onCancel(); // precedência do Esc (T10 amplia com modal/palette)
-    if (disabled) return; // turno em voo: nada além do Esc passa
-    if (key.return) {
-      onSubmit(draft.value);
-      setDraft(EMPTY_DRAFT);
+    // Precedência do Esc (DD9): palette > turno em voo. O modal (T7) entra acima da palette.
+    if (key.escape) {
+      if (paletteOpen) setDismissed(true);
+      else onCancel();
       return;
     }
-    if (key.tab || key.ctrl || key.meta) return; // reservados p/ palette (T6) e atalhos globais (T10)
+    if (disabled) return; // turno em voo: nada além do Esc passa
+    if (handlePaletteKey(key)) return;
+    if (key.return) return submit();
+    if (isReservedKey(key)) return;
+
+    resetPalette();
     setDraft((current) => applyKey(current, input, key));
   });
 
@@ -72,7 +125,20 @@ export function Composer({ disabled, onSubmit, onCancel }: ComposerProps) {
       </Box>
     );
   }
-  return <DraftLine draft={draft} />;
+  return (
+    <Box flexDirection="column">
+      {paletteOpen && <CommandPalette suggestions={suggestions} selected={selectedIndex} />}
+      <DraftLine draft={draft} />
+    </Box>
+  );
+}
+
+function isReservedKey(key: Key): boolean {
+  return Boolean(key.tab || key.ctrl || key.meta || key.upArrow || key.downArrow);
+}
+
+function clampSelection(index: number, suggestionCount: number): number {
+  return Math.max(0, Math.min(suggestionCount - 1, index));
 }
 
 // Desenha o prompt com um bloco invertido na posição do cursor.
