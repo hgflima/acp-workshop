@@ -25,7 +25,7 @@
 
 ## Fase 2 — Primeira fatia vertical: fixture na tela
 
-- [ ] T4 — UI mínima em autoplay
+- [x] T4 — UI mínima em autoplay
       Deps: T2, T3
       Escopo: L
       `main.tsx`, `ui/App.tsx`, `ui/TranscriptView.tsx` (`<Static>` + área viva), `ui/StatusBar.tsx`, `ui/useSpinner.ts`
