@@ -29,7 +29,7 @@
       Deps: T2, T3
       Escopo: L
       `main.tsx`, `ui/App.tsx`, `ui/TranscriptView.tsx` (`<Static>` + área viva), `ui/StatusBar.tsx`, `ui/useSpinner.ts`
-- [ ] T5 — Composer.tsx + teclado + guarda isRawModeSupported
+- [x] T5 — Composer.tsx + teclado + guarda isRawModeSupported
       Deps: T4
       Escopo: S
       Enter envia · composer bloqueia no turno · `Esc` cancela · sem TTY vira autoplay (DD7)
