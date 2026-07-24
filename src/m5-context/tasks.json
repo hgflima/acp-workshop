@@ -1,0 +1,7 @@
+[
+  { "id": "TASK-101", "title": "Integrar gateway de pagamento", "status": "done", "owner": "ana" },
+  { "id": "TASK-102", "title": "Tela de revisão do pedido", "status": "doing", "owner": "bruno" },
+  { "id": "TASK-103", "title": "Webhook de confirmação de pagamento", "status": "doing", "owner": "carla" },
+  { "id": "TASK-104", "title": "E-mails transacionais do checkout", "status": "todo", "owner": "ana" },
+  { "id": "TASK-105", "title": "Testes de carga do checkout", "status": "todo", "owner": "diego" }
+]

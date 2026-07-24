@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+.DS_Store
+
+__pycache__/
+*.pyc
+
+# Arquivos de lock do PowerPoint
+~$*.pptx

@@ -1,0 +1,35 @@
+{
+  "agents": {
+    "claude": {
+      "command": "npx",
+      "args": ["-y", "@agentclientprotocol/claude-agent-acp"],
+      "env": {},
+      "install": "npx -y @agentclientprotocol/claude-agent-acp  (e ANTHROPIC_API_KEY ou `claude` logado)",
+      "expectedCapabilities": { "loadSession": true }
+    },
+    "codex": {
+      "command": "npx",
+      "args": ["-y", "@agentclientprotocol/codex-acp"],
+      "env": {},
+      "install": "npx -y @agentclientprotocol/codex-acp  (e `codex` autenticado / OPENAI_API_KEY)",
+      "expectedCapabilities": {}
+    },
+    "opencode": {
+      "command": "opencode",
+      "args": ["acp"],
+      "env": {},
+      "install": "instale o opencode (https://opencode.ai) e rode `opencode auth`",
+      "expectedCapabilities": {}
+    }
+  },
+  "routes": {
+    "docs": { "agent": "claude", "escalateTo": "codex" },
+    "code": { "agent": "codex", "escalateTo": "claude" },
+    "review": { "agent": "opencode", "escalateTo": "claude" }
+  },
+  "policy": {
+    "concurrency": 2,
+    "maxAttemptsPerAgent": 2,
+    "budget": { "maxCostPerTask": 1.0, "maxContextRatioPerTask": 0.9 }
+  }
+}

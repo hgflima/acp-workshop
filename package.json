@@ -1,0 +1,27 @@
+{
+  "name": "acp-workshop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Workshop ACP (Agent Client Protocol) — código hands-on por bloco",
+  "scripts": {
+    "hello": "tsx src/acp-hello.ts",
+    "m1-raw": "tsx src/m1-raw/main.ts",
+    "m1-diff": "tsx src/m1-raw/diff.ts",
+    "m1-diff-demo": "tsx src/m1-raw/diff.ts",
+    "m2-handshake": "tsx src/m2-handshake/main.ts",
+    "m3-reducer": "tsx src/m3-reducer/main.ts",
+    "m4-permissions": "tsx src/m4-permissions/main.ts",
+    "m5-context": "tsx src/m5-context/main.ts",
+    "m6-orchestrator": "tsx src/m6-orchestrator/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "^1.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
