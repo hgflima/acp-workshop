@@ -1,0 +1,8 @@
+{"dt":0,"kind":"note","text":"fixture sintética — escrita à mão"}
+{"dt":0,"kind":"prompt","text":"oi, tudo bem?"}
+{"dt":90,"kind":"update","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Tudo ótimo! "},"messageId":"m1"}}
+{"dt":70,"kind":"update","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Como posso ajudar?"},"messageId":"m1"}}
+{"dt":40,"kind":"stop","stopReason":"end_turn"}
+{"dt":0,"kind":"prompt","text":"me conte uma curiosidade sobre TypeScript"}
+{"dt":110,"kind":"update","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"TypeScript surgiu em 2012, criado por Anders Hejlsberg na Microsoft."},"messageId":"m2"}}
+{"dt":50,"kind":"stop","stopReason":"end_turn"}

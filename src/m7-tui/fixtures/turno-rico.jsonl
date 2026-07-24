@@ -1,0 +1,20 @@
+{"dt":0,"kind":"note","text":"fixture sintética — escrita à mão"}
+{"dt":0,"kind":"update","update":{"sessionUpdate":"available_commands_update","availableCommands":[{"name":"plan","description":"Monta um plano antes de agir","input":{"hint":"objetivo"}},{"name":"review","description":"Revisa as mudanças pendentes"}]}}
+{"dt":0,"kind":"prompt","text":"explique o reducer do M3 e rode os testes"}
+{"dt":120,"kind":"update","update":{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"Vou "},"messageId":"th1"}}
+{"dt":60,"kind":"update","update":{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"ler o reducer e depois rodar a suíte."},"messageId":"th1"}}
+{"dt":200,"kind":"update","update":{"sessionUpdate":"tool_call","toolCallId":"t1","title":"Read src/m3-reducer/reducer.ts","kind":"read","status":"pending","locations":[{"path":"src/m3-reducer/reducer.ts"}]}}
+{"dt":150,"kind":"update","update":{"sessionUpdate":"tool_call_update","toolCallId":"t1","status":"in_progress"}}
+{"dt":320,"kind":"update","update":{"sessionUpdate":"tool_call_update","toolCallId":"t1","status":"completed"}}
+{"dt":90,"kind":"update","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"O reducer do M3 é uma união discriminada "},"messageId":"m1"}}
+{"dt":70,"kind":"update","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"que projeta cada session/update numa linha do tempo."},"messageId":"m1"}}
+{"dt":140,"kind":"update","update":{"sessionUpdate":"plan","entries":[{"content":"Ler o reducer do M3","priority":"high","status":"completed"},{"content":"Rodar a suíte de testes","priority":"medium","status":"in_progress"},{"content":"Resumir o resultado","priority":"low","status":"pending"}]}}
+{"dt":180,"kind":"update","update":{"sessionUpdate":"tool_call","toolCallId":"t2","title":"Grep por reduceTranscript","kind":"search","status":"in_progress","locations":[{"path":"src/m7-tui/transcript.ts"}]}}
+{"dt":240,"kind":"update","update":{"sessionUpdate":"tool_call_update","toolCallId":"t2","status":"completed"}}
+{"dt":160,"kind":"update","update":{"sessionUpdate":"tool_call","toolCallId":"t3","title":"npm test","kind":"execute","status":"pending"}}
+{"dt":1200,"kind":"permission","params":{"sessionId":"replay-1","toolCall":{"toolCallId":"t3","title":"npm test","kind":"execute"},"options":[{"optionId":"allow-once","name":"Permitir uma vez","kind":"allow_once"},{"optionId":"allow-always","name":"Permitir sempre","kind":"allow_always"},{"optionId":"reject-once","name":"Recusar desta vez","kind":"reject_once"}]}}
+{"dt":80,"kind":"update","update":{"sessionUpdate":"tool_call_update","toolCallId":"t3","status":"in_progress"}}
+{"dt":900,"kind":"update","update":{"sessionUpdate":"tool_call_update","toolCallId":"t3","status":"completed"}}
+{"dt":60,"kind":"update","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"Os testes passaram — 7 de 7 verdes."},"messageId":"m2"}}
+{"dt":40,"kind":"update","update":{"sessionUpdate":"usage_update","used":1240,"size":200000,"cost":{"amount":0.021,"currency":"USD"}}}
+{"dt":50,"kind":"stop","stopReason":"end_turn"}
